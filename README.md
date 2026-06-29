@@ -1,4 +1,4 @@
-# Resonance — A Music Continuation Studio
+# Resonance - A Music Continuation Studio
 
 An LSTM trained on video game soundtracks that doesn't just generate a
 random clip — it grows a piece from a chosen starting motif, and lets you
