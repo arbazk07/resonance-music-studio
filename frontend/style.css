@@ -1,0 +1,717 @@
+/* ============================================
+   DESIGN TOKENS — "growth" palette
+   Warm parchment + moss green + a single coral
+   "bloom" accent for active/alive states. The
+   model GROWS continuations from a seed motif —
+   the palette and signature element follow that
+   metaphor literally, not decoratively.
+   ============================================ */
+:root {
+  --paper: #F2EFE6;
+  --paper-deep: #E8E2D2;
+  --card: #FFFFFF;
+  --moss: #4A6B52;
+  --moss-deep: #344A3B;
+  --moss-light: #7C9B7E;
+  --bloom: #E0703D;
+  --bloom-deep: #C2592C;
+  --bark: #3A2F28;
+  --bark-soft: #6B5D52;
+  --line: #D8D0BC;
+
+  --font-display: "Baloo 2", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-body: "Inter", -apple-system, sans-serif;
+
+  --radius-lg: 20px;
+  --radius-md: 12px;
+}
+
+* { box-sizing: border-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--bark);
+  font-family: var(--font-body);
+  position: relative;
+  overflow-x: hidden;
+}
+
+.bg-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(74, 107, 82, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 90% 30%, rgba(224, 112, 61, 0.05) 0%, transparent 40%);
+}
+
+/* ============================================
+   TOPBAR
+   ============================================ */
+.topbar {
+  position: relative;
+  z-index: 1;
+  padding: 32px clamp(20px, 5vw, 64px) 0;
+}
+
+.brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 720px;
+}
+
+.wave-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--moss);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wave-svg {
+  width: 24px;
+  height: 16px;
+}
+
+.wave-svg path {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--bark);
+}
+
+.tagline {
+  font-size: 13px;
+  color: var(--bark-soft);
+  line-height: 1.5;
+}
+
+/* ============================================
+   STAGE / LAYOUT
+   ============================================ */
+.stage {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--moss-deep);
+  margin: 0 0 14px;
+}
+
+/* ============================================
+   MOTIF DECK — each motif rendered as a small
+   "sprout" card, shape hinting at its actual
+   musical contour (rising / falling / pulsing / wide)
+   ============================================ */
+.motif-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.motif-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.motif-card:hover {
+  border-color: var(--moss-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -8px rgba(58, 47, 40, 0.15);
+}
+
+.motif-card.selected {
+  border-color: var(--moss);
+  background: rgba(74, 107, 82, 0.05);
+  box-shadow: 0 0 0 3px rgba(74, 107, 82, 0.12);
+}
+
+.motif-shape {
+  width: 100%;
+  height: 36px;
+}
+
+.motif-shape path {
+  fill: none;
+  stroke: var(--moss);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.motif-card.selected .motif-shape path {
+  stroke: var(--bloom);
+}
+
+.motif-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--bark);
+}
+
+.motif-description {
+  font-size: 12px;
+  color: var(--bark-soft);
+  line-height: 1.4;
+}
+
+/* ============================================
+   CONTROL DECK
+   ============================================ */
+.control-deck {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+}
+
+.deck-row {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.knob-group {
+  flex: 1;
+  min-width: 240px;
+}
+
+.knob-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bark);
+  margin-bottom: 10px;
+}
+
+.knob-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--moss);
+  background: rgba(74, 107, 82, 0.1);
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: lowercase;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.temp-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--paper-deep);
+  border-radius: 999px;
+  outline: none;
+}
+
+.temp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--moss);
+  cursor: pointer;
+  border: 3px solid var(--card);
+  box-shadow: 0 2px 8px rgba(74, 107, 82, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.temp-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.temp-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--moss);
+  cursor: pointer;
+  border: 3px solid var(--card);
+}
+
+.temp-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--moss-deep);
+  min-width: 40px;
+  text-align: right;
+}
+
+.temp-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--bark-soft);
+}
+
+.length-group {
+  min-width: 140px;
+}
+
+.length-select {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  color: var(--bark);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.length-select:focus {
+  outline: none;
+  border-color: var(--moss);
+}
+
+/* ============================================
+   GENERATE BUTTON
+   ============================================ */
+.generate-btn {
+  width: 100%;
+  margin-top: 18px;
+  background: var(--bloom);
+  color: var(--paper);
+  border: none;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 15px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 0.2s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.generate-btn:hover:not(:disabled) {
+  background: var(--bloom-deep);
+  transform: translateY(-1px);
+}
+
+.generate-btn:disabled {
+  background: var(--line);
+  color: var(--bark-soft);
+  cursor: not-allowed;
+}
+
+.btn-loader {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 239, 230, 0.4);
+  border-top-color: var(--paper);
+  display: none;
+}
+
+.generate-btn.loading .btn-loader {
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-msg {
+  margin: 14px 0 0;
+  color: var(--bloom-deep);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.error-msg.show { opacity: 1; }
+
+/* ============================================
+   ACTIVE TRACK — the main listening + branching surface
+   ============================================ */
+.active-track[hidden] { display: none; }
+
+.track-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  animation: card-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.track-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.track-motif-tag {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--moss-deep);
+  background: rgba(74, 107, 82, 0.1);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.track-branch-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--bloom-deep);
+  background: rgba(224, 112, 61, 0.1);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.result-player {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+/* The piano-roll is the SIGNATURE INTERACTIVE ELEMENT: clicking it
+   triggers a branch-from-here generation. The cursor and hover treatment
+   need to clearly signal "this is clickable," not just decorative. */
+.branch-viz-wrap {
+  position: relative;
+  cursor: crosshair;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 8px;
+  transition: border-color 0.15s ease;
+}
+
+.branch-viz-wrap:hover {
+  border-color: var(--bloom);
+}
+
+/* If the external player library failed to load (CDN blocked, offline,
+   etc.), show a clear message instead of silently empty space. */
+.player-lib-failed .result-player,
+.player-lib-failed .branch-viz-wrap {
+  display: none;
+}
+
+.player-lib-failed .track-card::after {
+  content: "Audio playback couldn't load (the player library failed to fetch). "
+           "You can still download the .mid file below and play it in any media player.";
+  display: block;
+  font-size: 12px;
+  color: var(--bark-soft);
+  background: var(--paper);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.result-viz {
+  width: 100%;
+  display: block;
+  background: var(--paper);
+}
+
+.branch-hint {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--bark-soft);
+  background: rgba(242, 239, 230, 0.9);
+  padding: 2px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.branch-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--bloom);
+  pointer-events: none;
+  display: none;
+}
+
+.branch-marker.show { display: block; }
+
+.stats-row {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.stat {
+  flex: 1;
+  background: var(--paper);
+  border-radius: var(--radius-md);
+  padding: 9px;
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--moss-deep);
+}
+
+.stat-label {
+  display: block;
+  font-size: 9px;
+  color: var(--bark-soft);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.track-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.save-name-input {
+  flex: 1;
+  min-width: 120px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--bark);
+  font-family: var(--font-body);
+}
+
+.save-name-input:focus {
+  outline: none;
+  border-color: var(--moss);
+}
+
+.save-btn, .download-btn {
+  background: var(--moss);
+  color: var(--paper);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.save-btn:hover, .download-btn:hover {
+  background: var(--moss-deep);
+}
+
+/* ============================================
+   TRACK LIBRARY — the SIGNATURE element: each
+   saved track renders as a node, connected to its
+   parent (if it was a branch/continuation) with a
+   real curved SVG line, like a growing stem.
+   ============================================ */
+.library[hidden] { display: none; }
+
+.library-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Indent + connecting stem for tracks that branched from another track */
+.library-card.is-branch {
+  margin-left: 28px;
+  border-left: 3px solid var(--moss-light);
+}
+
+.library-card.is-branch::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: -4px;
+  width: 20px;
+  height: 24px;
+  border-left: 2px solid var(--moss-light);
+  border-bottom: 2px solid var(--moss-light);
+  border-radius: 0 0 0 10px;
+}
+
+.library-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.library-name-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--bark);
+  padding: 2px 0;
+}
+
+.library-name-input:focus {
+  outline: none;
+  border-bottom: 1px solid var(--moss);
+}
+
+.library-card-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--bark-soft);
+  white-space: nowrap;
+}
+
+.library-card-meta {
+  font-size: 11px;
+  color: var(--bark-soft);
+  font-family: var(--font-mono);
+}
+
+.library-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.library-load-btn, .library-download-link {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--bark);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.library-load-btn:hover, .library-download-link:hover {
+  border-color: var(--moss);
+  color: var(--moss-deep);
+}
+
+.library-delete-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--bark-soft);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.library-delete-btn:hover {
+  color: var(--bloom-deep);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  font-size: 11px;
+  color: var(--bark-soft);
+  padding: 16px 0 36px;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 600px) {
+  .motif-grid { grid-template-columns: 1fr; }
+  .deck-row { flex-direction: column; gap: 18px; }
+  .logo { font-size: 22px; }
+  .library-card.is-branch { margin-left: 16px; }
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+.DS_Store
+
+# Runtime-generated tracks — these are created fresh by the app, not
+# source files. .gitkeep preserves the folder structure without
+# committing actual generated content.
+data/generated/*.mid
+data/generated_tokens/*.json
+!data/generated/.gitkeep
+!data/generated_tokens/.gitkeep

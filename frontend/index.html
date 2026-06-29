@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resonance — Music Continuation Studio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.5.0"
+          onerror="document.body.classList.add('player-lib-failed')"></script>
+</head>
+<body>
+
+  <div class="bg-field" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="wave-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 24" class="wave-svg"><path d="M0 12 Q5 2, 10 12 T20 12 T30 12 T40 12" /></svg>
+      </span>
+      <div class="brand-text">
+        <span class="logo">Resonance</span>
+        <span class="tagline">an LSTM trained on video game soundtracks — pick a motif, generate, then click anywhere to branch a new direction</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- STEP 1: choose a starting motif -->
+    <section class="motif-deck" id="motifDeck">
+      <h2 class="section-title">1. Choose a starting motif</h2>
+      <div class="motif-grid" id="motifGrid">
+        <!-- populated dynamically from /api/motifs -->
+      </div>
+    </section>
+
+    <!-- STEP 2: creative freedom + length, then generate -->
+    <section class="control-deck">
+      <h2 class="section-title">2. Set how far it can wander</h2>
+      <div class="deck-row">
+        <div class="knob-group">
+          <label class="knob-label" for="tempSlider">
+            Creative freedom
+            <span class="knob-hint" id="tempHint">balanced</span>
+          </label>
+          <div class="slider-row">
+            <input type="range" id="tempSlider" class="temp-slider" min="0.5" max="1.5" step="0.05" value="0.95" />
+            <span class="temp-value" id="tempValue">0.95</span>
+          </div>
+          <div class="temp-scale">
+            <span>stay close to the motif</span>
+            <span>take more creative liberty</span>
+          </div>
+        </div>
+
+        <div class="length-group">
+          <label class="knob-label" for="lengthSelect">Length</label>
+          <select id="lengthSelect" class="length-select">
+            <option value="150">Short</option>
+            <option value="300" selected>Medium</option>
+            <option value="500">Long</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="generateBtn" class="generate-btn" disabled>
+        <span class="btn-label">Pick a motif above to begin</span>
+        <span class="btn-loader" aria-hidden="true"></span>
+      </button>
+
+      <p id="errorMsg" class="error-msg" role="alert"></p>
+    </section>
+
+    <!-- STEP 3: the active track + branching -->
+    <section class="active-track" id="activeTrackSection" hidden>
+      <h2 class="section-title">3. Listen, then click the piano roll to branch from any point</h2>
+      <div class="track-card" id="activeTrackCard">
+        <!-- populated by renderActiveTrack() -->
+      </div>
+    </section>
+
+    <!-- Track library -->
+    <section class="library" id="librarySection" hidden>
+      <h2 class="section-title">Your tracks</h2>
+      <div class="library-grid" id="libraryGrid"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Resonance — an LSTM music continuation engine, trained on public-domain video game MIDI transcriptions
+  </footer>
+
+  <!-- Template for a library card (collapsed view of a past generation) -->
+  <template id="libraryCardTemplate">
+    <article class="library-card">
+      <div class="library-card-head">
+        <input class="library-name-input" type="text" />
+        <span class="library-card-time"></span>
+      </div>
+      <div class="library-card-meta"></div>
+      <div class="library-card-actions">
+        <button class="library-load-btn">Open</button>
+        <a class="library-download-link" download>Download .mid</a>
+        <button class="library-delete-btn" aria-label="Delete track">✕</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
