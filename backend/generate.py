@@ -39,21 +39,22 @@ Before sampling, we divide the model's raw output scores (logits) by a
     balance, but this is worth experimenting with.
 """
 
+import argparse
 import os
 import pickle
-import argparse
-import torch
-import torch.nn.functional as F
-from music21 import stream, note, chord, duration
-from model import MusicLSTM
+
 from seeds import get_seed_tokens, list_available_motifs
 
-DATA_DIR = "../data/processed"
-CHECKPOINT_DIR = "../data/checkpoints"
-OUTPUT_DIR = "../data/generated"
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA_DIR = os.path.join(BASE_DIR, "data", "processed")
+CHECKPOINT_DIR = os.path.join(BASE_DIR, "data", "checkpoints")
+OUTPUT_DIR = os.path.join(BASE_DIR, "data", "generated")
 
 
 def load_model_and_vocab(checkpoint_path):
+    import torch
+    from model import MusicLSTM
+
     with open(os.path.join(DATA_DIR, "vocab.pkl"), "rb") as f:
         vocab = pickle.load(f)
 
@@ -70,19 +71,28 @@ def load_model_and_vocab(checkpoint_path):
     return model, vocab, device
 
 
-def generate_continuation(model, vocab, device, starting_window, num_notes_to_generate, temperature):
+def generate_continuation(
+    model,
+    vocab,
+    device,
+    starting_window,
+    num_notes_to_generate,
+    temperature,
+    top_k=None,
+):
     """
     The core generation loop. Takes a STARTING WINDOW (a list of token
     IDs, exactly `sequence_length` long) and generates `num_notes_to_generate`
     new tokens that continue from it.
-
-    This function doesn't care whether the starting window came from a
-    fresh seed motif or from truncating an earlier generation — both
-    cases are handled identically, which is exactly what lets us support
-    "regenerate everything after this point" as a feature: we just need
-    to pass in the kept portion of a previous generation as the starting
-    window here, instead of a brand-new motif.
     """
+    import torch
+    import torch.nn.functional as F
+
+    if temperature <= 0:
+        raise ValueError("temperature must be positive")
+    if num_notes_to_generate < 0:
+        raise ValueError("num_notes_to_generate must be non-negative")
+
     id_to_token = vocab["id_to_token"]
 
     current_window = list(starting_window)
@@ -93,15 +103,17 @@ def generate_continuation(model, vocab, device, starting_window, num_notes_to_ge
             input_tensor = torch.tensor([current_window], dtype=torch.long).to(device)
             logits = model(input_tensor)
 
-            # Apply temperature: dividing logits before softmax is the
-            # standard way to control how "sharp" vs "flat" the resulting
-            # probability distribution is.
             scaled_logits = logits / temperature
-            probabilities = F.softmax(scaled_logits, dim=-1).squeeze()
+            if top_k is not None and 0 < top_k < scaled_logits.shape[-1]:
+                values, _ = torch.topk(scaled_logits, top_k)
+                min_threshold = values[:, -1].unsqueeze(-1)
+                scaled_logits = torch.where(
+                    scaled_logits < min_threshold,
+                    torch.full_like(scaled_logits, float("-inf")),
+                    scaled_logits,
+                )
 
-            # Sample ONE note ID according to these probabilities, rather
-            # than always taking the single most likely one — greedy
-            # decoding tends to get stuck looping the same few notes.
+            probabilities = F.softmax(scaled_logits, dim=-1).squeeze()
             next_id = torch.multinomial(probabilities, num_samples=1).item()
 
             generated_ids.append(next_id)
@@ -181,15 +193,20 @@ def continue_from_tokens(model, vocab, device, existing_tokens, cutoff_index, nu
 def compute_diversity_stats(tokens):
     """
     Computes simple stats describing how repetitive vs varied a generated
-    sequence is. We measured exactly this informally while comparing
-    temperature settings — this formalizes it so the frontend can display
-    a real number instead of just "trust me, it sounds different."
+    sequence is.
     """
     total = len(tokens)
-    unique_count = len(set(tokens))
+    if total == 0:
+        return {
+            "total_notes": 0,
+            "unique_tokens": 0,
+            "repeat_percentage": 0.0,
+            "longest_streak": 0,
+        }
 
+    unique_count = len(set(tokens))
     immediate_repeats = sum(1 for i in range(1, total) if tokens[i] == tokens[i - 1])
-    repeat_pct = round((immediate_repeats / total) * 100, 1) if total > 0 else 0
+    repeat_pct = round((immediate_repeats / total) * 100, 1)
 
     max_streak = 1
     current_streak = 1
@@ -204,7 +221,7 @@ def compute_diversity_stats(tokens):
         "total_notes": total,
         "unique_tokens": unique_count,
         "repeat_percentage": repeat_pct,
-        "longest_streak": max_streak
+        "longest_streak": max_streak,
     }
 
 
@@ -212,13 +229,9 @@ def tokens_to_midi(tokens, output_path, note_duration=0.5):
     """
     Converts our generated list of string tokens (e.g. "C4", "0.4.7") back
     into an actual playable MIDI file using music21.
-
-    Recall from preprocess.py: a plain note token is just a pitch name
-    ("C4"). A chord token is a dot-joined string of pitch CLASSES (0-11,
-    where 0=C, 1=C#, etc.) — NOT full pitch names with octaves. This means
-    we have to reconstruct actual pitches for chords, which is slightly
-    more involved than for single notes.
     """
+    from music21 import chord, duration, note, stream
+
     output_stream = stream.Stream()
 
     for token in tokens:
