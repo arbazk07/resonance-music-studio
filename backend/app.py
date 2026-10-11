@@ -64,7 +64,7 @@ def _parse_int(value, default: int, field_name: str) -> int:
     if value is None:
         return default
     if isinstance(value, bool):
-        raise ValueError(f"'{field_name}' must be an integer")
+        raise TypeError(f"'{field_name}' must be an integer")
     try:
         return int(value)
     except (TypeError, ValueError) as exc:
@@ -146,7 +146,7 @@ def create_app(
         try:
             temperature = _parse_float(data.get("temperature"), 0.95, "temperature")
             length = _parse_int(data.get("length"), 300, "length")
-        except ValueError as e:
+        except (TypeError, ValueError) as e:
             return jsonify({"error": str(e)}), 400
 
         temperature = max(0.3, min(temperature, 2.0))
@@ -196,7 +196,7 @@ def create_app(
             cutoff_index = _parse_int(raw_cutoff, 1, "cutoff_index")
             temperature = _parse_float(data.get("temperature"), 0.95, "temperature")
             length = _parse_int(data.get("length"), 200, "length")
-        except ValueError as e:
+        except (TypeError, ValueError) as e:
             return jsonify({"error": str(e)}), 400
 
         existing_tokens = _load_tokens(track_id)
