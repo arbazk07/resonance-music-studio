@@ -96,7 +96,22 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open `http://localhost:5002` in your browser.
+Open `http://localhost:5002` in your browser. Configure `FLASK_DEBUG=true`
+or `PORT=5002` via environment variables as needed.
+
+## Running tests
+
+```bash
+pytest -v
+ruff check backend/app.py backend/generate.py backend/seeds.py tests
+```
+
+## Recent Engineering Improvements
+
+- Hardened `/api/midi/<filename>` and `/api/continue` against path traversal with strict `generated_<hex>` ID/filename validation.
+- Added an injectable Flask app factory with lazy model loading, `GET /api/health`, and strict request numeric validation.
+- Fixed empty-sequence `longest_streak` calculation in `compute_diversity_stats`, added positive-temperature guards, and added optional `top_k` sampling.
+- Added offline `pytest` unit tests and GitHub Actions CI.
 
 ## Retraining from scratch
 
